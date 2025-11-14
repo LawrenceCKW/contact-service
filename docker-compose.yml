@@ -1,0 +1,34 @@
+
+services:
+  contact-postgres:
+    image: postgres:16
+    container_name: contact-postgres
+    environment:
+      POSTGRES_DB: contact_db
+      POSTGRES_USER: contact_user
+      POSTGRES_PASSWORD: contact_pass
+    ports:
+      - "5434:5432"
+    volumes:
+      - contact_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  contact-service:
+    build: .
+    container_name: contact-service
+    depends_on:
+      contact-postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://contact-postgres:5432/contact_db
+      SPRING_DATASOURCE_USERNAME: contact_user
+      SPRING_DATASOURCE_PASSWORD: contact_pass
+    ports:
+      - "8082:8082"
+
+volumes:
+  contact_pgdata:

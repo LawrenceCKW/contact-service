@@ -1,0 +1,2 @@
+-- Baseline for contact-service Flyway migrations.
+-- We'll add the contact_message table in later steps.
